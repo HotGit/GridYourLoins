@@ -14,7 +14,10 @@ import itertools
 class Puzzle:
   def __init__(self, puzzle_dict) :
 
-    self.title = puzzle_dict["title"]
+    try:
+      self.title = puzzle_dict["title"]
+    except :
+      self.title = 'Title'
     try :
       self.c_size = puzzle_dict["cell_size"]
     except :
