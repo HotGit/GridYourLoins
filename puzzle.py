@@ -155,6 +155,8 @@ class Puzzle:
   #   self.guesses = []
   #   self.guess_count = 0
 
+# this stuff below shouldn't be in puzzle class
+    
     # appearance
     self.width = self.col_count * (self.c_size + k.THIN_LINE) + k.THIN_LINE
     self.height = self.row_count * (self.c_size + k.THIN_LINE) + k.THIN_LINE
@@ -192,6 +194,11 @@ class Puzzle:
     print(f'Reading puzzle from file {filename}:  {puzzle_dict}')
     return cls(puzzle_dict)
 
+  def __repr__(self) :
+    pass
+
+  
+    
   def clear_all_status(self) :
     self.clear_all_chosen()
     self.clear_all_error()
