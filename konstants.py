@@ -1,3 +1,6 @@
+SYMBOL_UNIVERSE = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 
+                  'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '.']
+
 PUZZLE_PATH = './Puzzles/'
 WINDOW_WIDTH = 1300
 WINDOW_HEIGHT = 1100
@@ -94,8 +97,7 @@ GRID_HEIGHT = GRID_WIDTH
 
 PUZZLE_X = MARGIN
 PUZZLE_Y = MARGIN + FONT_SIZE + MARGIN
-SYMBOL_UNIVERSE = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 
-                  'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z', '0', '.']
+
 
 DEBUG_X = 2 * MARGIN + PUZZLE_X + 7 * CELL_SIZE
 

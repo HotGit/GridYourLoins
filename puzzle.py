@@ -1,18 +1,36 @@
-import json
-from cell import Cell, CellStatus, MineFlavour # MetaFlavour
-from nomino import Nomino, Ramp, NominoStyle
-
 import konstants as k
-import pygame as pg
 
 
-import auxiliary as aux
-import math
-import time
-import itertools
+# import json
+# from cell import Cell, CellStatus, MineFlavour # MetaFlavour
+# from nomino import Nomino, Ramp, NominoStyle
+
+
+# import pygame as pg
+
+
+# import auxiliary as aux
+# import math
+# import time
+# import itertools
 
 class Puzzle:
-  def __init__(self, puzzle_dict) :
+  def __init__(self) :
+    self.title = "New Puzzle"
+    self.row_count = 0
+    self.col_count = 0
+    self.cell_count = 0
+    self.alphabet = []
+    self.cells = []
+    self.constraints = []
+    self.nominoes = []
+    self.rules = ""
+    
+
+
+
+  @classmethod
+  def puzzle_from_dict(cls, dictname) :
 
     try:
       self.title = puzzle_dict["title"]
@@ -186,7 +204,6 @@ class Puzzle:
     except :  
       self.solution = []
 
-    
   @classmethod
   def puzzle_from_file(cls, filename) :
     with open(filename, 'r') as pfile:
@@ -197,7 +214,49 @@ class Puzzle:
   def __repr__(self) :
     pass
 
+  def __str__(self) :
+    output = ""
+    output += f"Title: {self.title}\n"
+    output += f"{self.row_count}x{self.col_count} puzzle\n"
+    output += f"Alphabet: {self.alphabet}\n"
+    if self.row_count > 0 and self.col_count > 0 :
+      roof = chr(0x250C) + (chr(0x2500) * 3 + chr(0x252C)) * (self.col_count - 1) + (chr(0x2500) * 3 + chr(0x2510)) + "\n"
+      for i in range(self.row_count) :
+        pass
+      floor = chr(0x2514) + (chr(0x2500) * 3 + chr(0x2534)) * (self.col_count - 1) + (chr(0x2500) * 3 + chr(0x2518)) + "\n"
+      output += roof + floor
+    return output
   
+
+  def set_title(self, new_title) :
+    self.title = new_title
+    return True
+
+  def set_row_count(self, new_row_count) :
+    self.row_count = new_row_count
+    self.cell_count = self.row_count * self.col_count
+    self.alphabet = self.construct_alphabet()[:]
+    return True    
+
+  def set_col_count(self, new_col_count) :
+    self.col_count = new_col_count
+    self.cell_count = self.row_count * self.col_count
+    self.alphabet = self.construct_alphabet()[:]
+    return True   
+
+  def construct_alphabet(self) :
+    alphabet = []
+    for i in range(0, max(self.row_count, self.col_count)): 
+      alphabet.append(k.SYMBOL_UNIVERSE[i])
+    return alphabet
+
+
+  def deal_cells(self) :
+    pass
+
+
+
+
     
   def clear_all_status(self) :
     self.clear_all_chosen()

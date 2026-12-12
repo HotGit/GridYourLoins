@@ -35,131 +35,132 @@ class MineFlavour(Enum) :
   LOW = 3
 
 class Cell:
-  def __init__(self, index, size, row_count, t_frame, b_frame, col_count, l_frame, r_frame, constraints, alphabet):
+  def __init__(self, index):
+  # def __init__(self, index, size, row_count, t_frame, b_frame, col_count, l_frame, r_frame, constraints, alphabet):
     
     self.index = index
-    self.constraints = constraints[:]  # unique box constraint will highlight boxes below
+    # self.constraints = constraints[:]  # unique box constraint will highlight boxes below
 
-    # locus
-    self.row = math.floor( index / col_count) + 1
-    self.col = (index % col_count) + 1
-    self.x = k.PUZZLE_X + k.THIN_LINE + (index % col_count) * (size + k.THIN_LINE)
-    self.y = k.PUZZLE_Y + k.THIN_LINE + math.floor( index / col_count) * (size + k.THIN_LINE)
-    if t_frame > 0 :
-      if self.row > t_frame :
-        self.x += k.FAT_LINE
-      if self.row > (row_count - b_frame) :
-        self.x += k.FAT_LINE
-    if l_frame > 0 :
-      if self.col > l_frame :
-        self.y += k.FAT_LINE
-      if self.col > (col_count - r_frame) :
-        self.y += k.FAT_LINE
-    if "Unique Box Constraint" in self.constraints :
-      self.x += k.FAT_LINE * (1 + math.floor((index % col_count) / math.sqrt(col_count)))
-      self.y += k.FAT_LINE * (1 + math.floor(index / col_count / math.sqrt(col_count)))
-    self.centre_x = self.x + math.floor(size / 2)
-    self.centre_y = self.y + math.floor(size / 2)
+    # # locus
+    # self.row = math.floor( index / col_count) + 1
+    # self.col = (index % col_count) + 1
+    # self.x = k.PUZZLE_X + k.THIN_LINE + (index % col_count) * (size + k.THIN_LINE)
+    # self.y = k.PUZZLE_Y + k.THIN_LINE + math.floor( index / col_count) * (size + k.THIN_LINE)
+    # if t_frame > 0 :
+    #   if self.row > t_frame :
+    #     self.x += k.FAT_LINE
+    #   if self.row > (row_count - b_frame) :
+    #     self.x += k.FAT_LINE
+    # if l_frame > 0 :
+    #   if self.col > l_frame :
+    #     self.y += k.FAT_LINE
+    #   if self.col > (col_count - r_frame) :
+    #     self.y += k.FAT_LINE
+    # if "Unique Box Constraint" in self.constraints :
+    #   self.x += k.FAT_LINE * (1 + math.floor((index % col_count) / math.sqrt(col_count)))
+    #   self.y += k.FAT_LINE * (1 + math.floor(index / col_count / math.sqrt(col_count)))
+    # self.centre_x = self.x + math.floor(size / 2)
+    # self.centre_y = self.y + math.floor(size / 2)
 
     
-    self.alphabet = alphabet[:]
+    # self.alphabet = alphabet[:]
 
-    # game state
-    self.status = CellStatus.VIRGIN
-    self.tag = None
-    self.marks = []
-    self.entry = None
-    self.entry_mut = True
-    self.pencils = []
-    self.corner_pencils = []
+    # # game state
+    # self.status = CellStatus.VIRGIN
+    # self.tag = None
+    # self.marks = []
+    # self.entry = None
+    # self.entry_mut = True
+    # self.pencils = []
+    # self.corner_pencils = []
     
-    self.allowed = None
-    self.forbidden = None
-    self.reset_allow_forbid()
+    # self.allowed = None
+    # self.forbidden = None
+    # self.reset_allow_forbid()
     
-    # cell state
-    self.hover = False # Am I on cell?
-    self.chosen  = False # Have I chosen cell?
-    self.error = False # Refree has called foul on this cell
-    self.highlight = False # Hinting this cell
-    self.fog = False
+    # # cell state
+    # self.hover = False # Am I on cell?
+    # self.chosen  = False # Have I chosen cell?
+    # self.error = False # Refree has called foul on this cell
+    # self.highlight = False # Hinting this cell
+    # self.fog = False
      
-    # neighbours
-    self.NEWS_neighbours = [None] * 4 # N,E,S,W
-    if self.index - col_count >= 0 :
-      self.NEWS_neighbours[0] = self.index - col_count
-    if (self.index + 1) % col_count != 0 :
-      self.NEWS_neighbours[1] = self.index + 1
-    if self.index + col_count < col_count * row_count :
-      self.NEWS_neighbours[2] = self.index + col_count  
-    if self.index % col_count != 0 :
-      self.NEWS_neighbours[3] = self.index - 1
-    # self.NEWS_neighbours.sort() # Do I want to sort these? THink maybe not .... 
+    # # neighbours
+    # self.NEWS_neighbours = [None] * 4 # N,E,S,W
+    # if self.index - col_count >= 0 :
+    #   self.NEWS_neighbours[0] = self.index - col_count
+    # if (self.index + 1) % col_count != 0 :
+    #   self.NEWS_neighbours[1] = self.index + 1
+    # if self.index + col_count < col_count * row_count :
+    #   self.NEWS_neighbours[2] = self.index + col_count  
+    # if self.index % col_count != 0 :
+    #   self.NEWS_neighbours[3] = self.index - 1
+    # # self.NEWS_neighbours.sort() # Do I want to sort these? THink maybe not .... 
 
-    self.x_neighbours = [None] * 4 # NE, SE, SW, NW
-    if self.index - col_count >= 0 and (self.index + 1) % col_count != 0 :
-      self.x_neighbours[0] = self.index - col_count + 1
-    if self.index + col_count < col_count * row_count and (self.index + 1) % col_count != 0 :  
-      self.x_neighbours[1] = self.index + col_count + 1
-    if self.index + col_count < col_count * row_count and self.index % col_count != 0 :  
-      self.x_neighbours[2] = self.index + col_count - 1
-    if self.index - col_count >= 0 and self.index % col_count != 0 : 
-      self.x_neighbours[3] = self.index - col_count - 1 
-    # self.x_neighbours.sort()
+    # self.x_neighbours = [None] * 4 # NE, SE, SW, NW
+    # if self.index - col_count >= 0 and (self.index + 1) % col_count != 0 :
+    #   self.x_neighbours[0] = self.index - col_count + 1
+    # if self.index + col_count < col_count * row_count and (self.index + 1) % col_count != 0 :  
+    #   self.x_neighbours[1] = self.index + col_count + 1
+    # if self.index + col_count < col_count * row_count and self.index % col_count != 0 :  
+    #   self.x_neighbours[2] = self.index + col_count - 1
+    # if self.index - col_count >= 0 and self.index % col_count != 0 : 
+    #   self.x_neighbours[3] = self.index - col_count - 1 
+    # # self.x_neighbours.sort()
 
-    self.nearest_neighbours = []
-    for i in range(4) :
-      self.nearest_neighbours.append(self.NEWS_neighbours[i])
-      self.nearest_neighbours.append(self.x_neighbours[i])
-    self.nearest_neighbours = [x for x in self.nearest_neighbours if x is not None]
-    self.nearest_neighbours.sort()
+    # self.nearest_neighbours = []
+    # for i in range(4) :
+    #   self.nearest_neighbours.append(self.NEWS_neighbours[i])
+    #   self.nearest_neighbours.append(self.x_neighbours[i])
+    # self.nearest_neighbours = [x for x in self.nearest_neighbours if x is not None]
+    # self.nearest_neighbours.sort()
 
-    self.col_neighbours = []
-    for i in range(self.index % col_count, col_count * row_count, col_count) :
-      if i != self.index :
-        self.col_neighbours.append(i)
+    # self.col_neighbours = []
+    # for i in range(self.index % col_count, col_count * row_count, col_count) :
+    #   if i != self.index :
+    #     self.col_neighbours.append(i)
 
-    self.row_neighbours = []
-    for i in range(math.floor(self.index / col_count) * col_count, (math.floor(self.index / col_count) + 1) * col_count ) :
-      if i != self.index :
-        self.row_neighbours.append(i)
+    # self.row_neighbours = []
+    # for i in range(math.floor(self.index / col_count) * col_count, (math.floor(self.index / col_count) + 1) * col_count ) :
+    #   if i != self.index :
+    #     self.row_neighbours.append(i)
     
-    self.box_neighbours = []
-    if row_count == col_count and (math.floor(math.sqrt(col_count)))**2 == col_count :
-      root_count = math.floor(math.sqrt(col_count))
-      starter = math.floor(self.index / col_count / root_count) * col_count * root_count + math.floor((self.index % col_count) / root_count) * root_count
-      for j in range(root_count) :
-        for i in range(starter + j * col_count, starter + j * col_count + root_count) :
-          if i != self.index :
-            self.box_neighbours.append(i)
+    # self.box_neighbours = []
+    # if row_count == col_count and (math.floor(math.sqrt(col_count)))**2 == col_count :
+    #   root_count = math.floor(math.sqrt(col_count))
+    #   starter = math.floor(self.index / col_count / root_count) * col_count * root_count + math.floor((self.index % col_count) / root_count) * root_count
+    #   for j in range(root_count) :
+    #     for i in range(starter + j * col_count, starter + j * col_count + root_count) :
+    #       if i != self.index :
+    #         self.box_neighbours.append(i)
 
 
-    self.diagonal_neighbours = []
-    current_row = math.floor(self.index / col_count) + 1
-    current_col = (self.index % col_count) + 1
-    finding = True
-    distance = 1
-    while finding :
-      found = len(self.diagonal_neighbours)
-      candidate_row = current_row - distance
-      candidate_col = current_col - distance
-      if candidate_row >= 1 and candidate_col >=1 :
-        self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
-      candidate_row = current_row - distance
-      candidate_col = current_col + distance
-      if candidate_row >= 1 and candidate_col <= col_count :
-        self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
-      candidate_row = current_row + distance
-      candidate_col = current_col - distance
-      if candidate_row <= row_count and candidate_col >=1 :
-        self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
-      candidate_row = current_row + distance
-      candidate_col = current_col + distance
-      if candidate_row <= row_count and candidate_col <= col_count :
-        self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
-      distance += 1  
-      finding = (len(self.diagonal_neighbours) > found)
-    # max_index = row_count * col_count -1
+    # self.diagonal_neighbours = []
+    # current_row = math.floor(self.index / col_count) + 1
+    # current_col = (self.index % col_count) + 1
+    # finding = True
+    # distance = 1
+    # while finding :
+    #   found = len(self.diagonal_neighbours)
+    #   candidate_row = current_row - distance
+    #   candidate_col = current_col - distance
+    #   if candidate_row >= 1 and candidate_col >=1 :
+    #     self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
+    #   candidate_row = current_row - distance
+    #   candidate_col = current_col + distance
+    #   if candidate_row >= 1 and candidate_col <= col_count :
+    #     self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
+    #   candidate_row = current_row + distance
+    #   candidate_col = current_col - distance
+    #   if candidate_row <= row_count and candidate_col >=1 :
+    #     self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
+    #   candidate_row = current_row + distance
+    #   candidate_col = current_col + distance
+    #   if candidate_row <= row_count and candidate_col <= col_count :
+    #     self.diagonal_neighbours.append((candidate_row - 1) * col_count + (candidate_col - 1))
+    #   distance += 1  
+    #   finding = (len(self.diagonal_neighbours) > found)
+    # # max_index = row_count * col_count -1
     # current_index = self.index
     # target_index = current_index - col_count - 1
     # while (target_index >= 0) :
